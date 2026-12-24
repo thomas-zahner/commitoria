@@ -25,14 +25,18 @@ impl Github {
         let activities = document
             .select(&selector)
             .map(|element| {
-                let date = element.attr("data-date").ok_or(Error::AttributeMissing)?;
-                let id = element.attr("id").ok_or(Error::AttributeMissing)?;
+                let date = element
+                    .attr("data-date")
+                    .ok_or(Error::HtmlAttributeMissing("data-date"))?;
+                let id = element
+                    .attr("id")
+                    .ok_or(Error::HtmlAttributeMissing("id"))?;
 
                 let selector = Selector::parse(&format!(r#"tool-tip[for="{}"]"#, id))?;
                 let tool_tip_text = document
                     .select(&selector)
                     .next()
-                    .ok_or(Error::TooltipMissing)?
+                    .ok_or(Error::GithubTooltipMissing)?
                     .inner_html();
 
                 let contribution_count = if tool_tip_text.starts_with("No contributions") {
@@ -40,12 +44,12 @@ impl Github {
                 } else {
                     GITHUB_CONTRIBUTION_REGEX
                         .captures(&tool_tip_text)
-                        .ok_or(Error::UnexpectedTooltipMessage(tool_tip_text.clone()))?
+                        .ok_or(Error::GithubUnexpectedTooltipMessage(tool_tip_text.clone()))?
                         .get(1)
-                        .ok_or(Error::UnexpectedTooltipMessage(tool_tip_text.clone()))?
+                        .ok_or(Error::GithubUnexpectedTooltipMessage(tool_tip_text.clone()))?
                         .as_str()
                         .parse()
-                        .map_err(|_| Error::UnexpectedTooltipMessage(tool_tip_text))?
+                        .map_err(|_| Error::GithubUnexpectedTooltipMessage(tool_tip_text))?
                 };
 
                 Ok((parse_date(date)?, contribution_count))

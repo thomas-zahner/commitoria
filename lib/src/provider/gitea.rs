@@ -62,7 +62,7 @@ impl Gitea {
             .ok_or(Error::UserNotFound)?;
         let json = selected
             .attr("data-heatmap-data")
-            .ok_or(Error::AttributeMissing)?;
+            .ok_or(Error::HtmlAttributeMissing("data-heatmap-data"))?;
 
         let parsed: Vec<HeatmapDataPoint> = serde_json::from_str(json)?;
         parsed.try_into()

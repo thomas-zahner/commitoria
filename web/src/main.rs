@@ -1,13 +1,13 @@
 use crate::query::CalendarQuery;
 use axum::{
+    Router,
     http::{HeaderMap, HeaderValue, StatusCode},
     response::IntoResponse,
     routing::get,
-    Router,
 };
 use axum_extra::extract::Query;
 use commitoria_lib::{
-    provider::{git::Repository, gitea::Gitea, github::Github, gitlab::Gitlab, RepositoryKind},
+    provider::{RepositoryKind, git::Repository, gitea::Gitea, github::Github, gitlab::Gitlab},
     source::ReqwestDataSource,
     svg::svg_renderer::SvgRenderer,
     types::{ContributionActivity, Error},
@@ -15,7 +15,7 @@ use commitoria_lib::{
 use const_format::concatcp;
 use query::{ParsedQuery, Repositories};
 use std::{net::SocketAddr, sync::Arc};
-use tower_governor::{governor::GovernorConfigBuilder, GovernorLayer};
+use tower_governor::{GovernorLayer, governor::GovernorConfigBuilder};
 
 mod query;
 
@@ -74,7 +74,9 @@ async fn get_calendar_svg(
     Query(query): Query<CalendarQuery>,
 ) -> Result<impl IntoResponse, (StatusCode, String)> {
     let ParsedQuery(repositories, builder) = query.try_into()?;
-    let activity = get_calendar_data(repositories).await?;
+    let activity = get_calendar_data(repositories)
+        .await
+        .inspect_err(|e| eprintln!("Error fetching activity: {e:?}"))?;
     let result: Result<SvgRenderer, Error> = builder.build().map_err(|e| e.into());
     Ok((get_svg_headers(), result?.render(&activity)))
 }

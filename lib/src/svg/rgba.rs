@@ -51,6 +51,16 @@ pub enum StringToRgbaError {
     InvalidHexValue(ParseIntError),
 }
 
+impl Display for StringToRgbaError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            StringToRgbaError::InvalidLength => write!(f, "Invalid string length"),
+            StringToRgbaError::NotAscii => write!(f, "Unexpected non-ASCII characters"),
+            StringToRgbaError::InvalidHexValue(e) => write!(f, "Invalid hexadecimal value: {e}"),
+        }
+    }
+}
+
 impl From<ParseIntError> for StringToRgbaError {
     fn from(error: ParseIntError) -> Self {
         Self::InvalidHexValue(error)

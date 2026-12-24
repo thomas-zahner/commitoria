@@ -1,3 +1,5 @@
+use std::fmt::Display;
+
 use super::contribution_colour::ContributionInfo;
 use super::rgba::{Rgba, StringToRgbaError};
 use crate::types::ContributionActivity;
@@ -30,6 +32,20 @@ pub enum BuilderError {
     UnknownColourStrategy,
     InterpolationParametersMissing,
     InvalidRgbaValue(StringToRgbaError),
+}
+
+impl Display for BuilderError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            BuilderError::UnknownColourStrategy => write!(f, "Unknown colour strategy"),
+            BuilderError::InterpolationParametersMissing => {
+                write!(f, "Interpolation parameters are missing")
+            }
+            BuilderError::InvalidRgbaValue(e) => {
+                write!(f, "Unable to parse RGBA value: {e}")
+            }
+        }
+    }
 }
 
 impl From<StringToRgbaError> for BuilderError {
@@ -152,12 +168,8 @@ impl SvgRenderer {
                 result.push(vec![]);
             }
 
-            let date = NaiveDate::from_ymd_opt(
-                day.year(),
-                (day.month() as u8).into(),
-                day.day(),
-            )
-            .unwrap();
+            let date =
+                NaiveDate::from_ymd_opt(day.year(), (day.month() as u8).into(), day.day()).unwrap();
 
             let count = activity.get(&date).unwrap_or(0);
             let result_index = result.len() - 1;
@@ -195,7 +207,6 @@ impl SvgRenderer {
             .sum::<usize>() as f32
             / day_count as f32;
 
-        
         result
             .into_iter()
             .enumerate()

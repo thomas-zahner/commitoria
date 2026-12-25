@@ -4,16 +4,16 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-regex = "1.11.1"
-reqwest = "0.12.9"
-scraper = "0.22.0"
-serde_json = "1.0.133"
-tokio = { version = "1.42.0", features = ["macros", "rt-multi-thread"] }
-serde = { version = "1.0.217", features = ["serde_derive"] }
-chrono = { version = "0.4.39" }
-git2 = { version = "0.20.1", optional = true }
-uuid = { version = "1.16.0", optional = true, features = ["v4"] }
-url = { version = "2.5.4", features = ["serde"] }
+regex = "1.13.2"
+reqwest = "0.13.5"
+scraper = "0.29.0"
+serde_json = "1.0.157"
+tokio = { version = "1.55.0", features = ["macros", "rt-multi-thread"] }
+serde = { version = "1.0.230", features = ["serde_derive"] }
+chrono = { version = "0.4.46" }
+git2 = { version = "0.22.0", optional = true }
+uuid = { version = "1.30.0", optional = true, features = ["v4"] }
+url = { version = "2.5.9", features = ["serde"] }
 
 [features]
 svg = []

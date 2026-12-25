@@ -40,7 +40,6 @@
           default = pkgs.mkShell {
             packages = [
               pkgs.pkg-config
-              pkgs.openssl
               rust
             ];
           };
@@ -65,7 +64,7 @@
               lockFile = ./web/Cargo.lock;
             };
             nativeBuildInputs = [ pkgs.pkg-config ];
-            buildInputs = [ pkgs.openssl ];
+            buildInputs = [ ];
           };
 
           docker = pkgs.dockerTools.buildImage {
@@ -74,7 +73,6 @@
             copyToRoot = pkgs.buildEnv {
               name = "image-root";
               paths = [
-                pkgs.openssl
                 pkgs.cacert
               ];
             };

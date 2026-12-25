@@ -94,7 +94,7 @@ impl Repository {
                 .date_naive();
 
             if commit_time >= since
-                && (commit.author().name() == Some(&user) || commit.author().email() == Some(&user))
+                && (commit.author().name() == Ok(&user) || commit.author().email() == Ok(&user))
             {
                 *result.entry(commit_time).or_insert(0) += 1;
             }

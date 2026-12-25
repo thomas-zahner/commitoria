@@ -85,15 +85,13 @@ async fn get_calendar_svg(
 async fn main() {
     let rate_limited_routes = Router::new()
         .route("/api/calendar.svg", get(get_calendar_svg))
-        .layer(GovernorLayer {
-            config: Arc::new(
-                GovernorConfigBuilder::default()
-                    .per_second(RATE_LIMITING_INTERVAL_IN_SECONDS)
-                    .burst_size(RATE_LIMITING_BURST_SIZE)
-                    .finish()
-                    .unwrap(),
-            ),
-        });
+        .layer(GovernorLayer::new(Arc::new(
+            GovernorConfigBuilder::default()
+                .per_second(RATE_LIMITING_INTERVAL_IN_SECONDS)
+                .burst_size(RATE_LIMITING_BURST_SIZE)
+                .finish()
+                .unwrap(),
+        )));
 
     let static_routes = Router::new()
         .route_service("/", static_file!("gitlab-calendar/index.html", "text/html"))

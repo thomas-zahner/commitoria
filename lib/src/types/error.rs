@@ -65,8 +65,8 @@ impl From<Error> for (StatusCode, String) {
     }
 }
 
-impl From<SelectorErrorKind<'_>> for Error {
-    fn from(value: SelectorErrorKind<'_>) -> Self {
+impl From<SelectorErrorKind> for Error {
+    fn from(value: SelectorErrorKind) -> Self {
         Self::CssSelectorError(value.to_string())
     }
 }
